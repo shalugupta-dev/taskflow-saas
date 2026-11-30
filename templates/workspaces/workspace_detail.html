@@ -1,0 +1,467 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ workspace.name }} | TaskFlow{% endblock %}
+
+{% block extra_style %}
+<style>
+    .workspace-detail-page {
+        max-width: 1150px;
+        margin: 0 auto;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #7045cc;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .back-link:hover {
+        color: #4f299f;
+    }
+
+    .workspace-hero {
+        background: linear-gradient(120deg, #5427b8, #8055df);
+        color: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 25px;
+        box-shadow: 0 12px 30px rgba(91,55,180,.16);
+    }
+
+    .workspace-hero-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 17px;
+        background: rgba(255,255,255,.17);
+        display: grid;
+        place-items: center;
+        font-size: 27px;
+        flex-shrink: 0;
+    }
+
+    .workspace-hero h2 {
+        font-weight: 800;
+        margin-bottom: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .workspace-hero p {
+        color: rgba(255,255,255,.78);
+        margin-bottom: 0;
+        font-size: 14px;
+    }
+
+    .workspace-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+        margin-top: 24px;
+        padding-top: 19px;
+        border-top: 1px solid rgba(255,255,255,.2);
+    }
+
+    .workspace-meta-item {
+        color: rgba(255,255,255,.85);
+        font-size: 12px;
+    }
+
+    .workspace-meta-item strong {
+        color: white;
+    }
+
+    .detail-panel {
+        background: white;
+        border: 1px solid #eceaf4;
+        border-radius: 17px;
+        overflow: hidden;
+        margin-bottom: 23px;
+        box-shadow: 0 5px 20px rgba(40,30,80,.035);
+    }
+
+    .panel-heading {
+        padding: 21px 23px;
+        border-bottom: 1px solid #f0eef6;
+    }
+
+    .panel-heading h5 {
+        color: #29334d;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+
+    .panel-heading p {
+        color: #8992a5;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .panel-body {
+        padding: 23px;
+    }
+
+    .panel-icon {
+        width: 39px;
+        height: 39px;
+        border-radius: 12px;
+        background: #eee8ff;
+        color: #7045cc;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+    }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #3d4660;
+        margin-bottom: 8px;
+    }
+
+    .panel-body input,
+    .panel-body select {
+        width: 100%;
+        border: 1px solid #e5e1ef;
+        border-radius: 10px;
+        padding: 11px 13px;
+        font-size: 13px;
+        background: white;
+    }
+
+    .panel-body input:focus,
+    .panel-body select:focus {
+        outline: none;
+        border-color: #9876e5;
+        box-shadow: 0 0 0 3px rgba(121,80,216,.10);
+    }
+
+    .btn-purple {
+        background: #7045cc;
+        color: white;
+        border: 1px solid #7045cc;
+        border-radius: 10px;
+        padding: 10px 17px;
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    .btn-purple:hover {
+        background: #5933ad;
+        color: white;
+        border-color: #5933ad;
+    }
+
+    .member-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 18px 23px;
+        border-bottom: 1px solid #f0eef5;
+        transition: background .2s;
+    }
+
+    .member-item:last-child {
+        border-bottom: none;
+    }
+
+    .member-item:hover {
+        background: #fbfaff;
+    }
+
+    .member-info {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-width: 0;
+    }
+
+    .member-avatar {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        border-radius: 14px;
+        background: #eee8ff;
+        color: #7045cc;
+        display: grid;
+        place-items: center;
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .member-name {
+        color: #29334d;
+        font-size: 13px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .member-email {
+        color: #8992a5;
+        font-size: 11px;
+        margin-top: 4px;
+        overflow-wrap: anywhere;
+    }
+
+    .role-badge {
+        background: #eee8ff;
+        color: #7045cc;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .owner-badge {
+        background: #e5f8ed;
+        color: #218653;
+    }
+
+    .remove-btn {
+        border: 1px solid #f2d2d2;
+        background: white;
+        color: #d34a4a;
+        border-radius: 9px;
+        padding: 7px 11px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .remove-btn:hover {
+        background: #d34a4a;
+        color: white;
+    }
+
+    .empty-members {
+        padding: 35px 20px;
+        text-align: center;
+        color: #8992a5;
+        font-size: 13px;
+    }
+
+    @media(max-width: 600px) {
+        .workspace-hero {
+            padding: 22px 19px;
+        }
+
+        .panel-body {
+            padding: 17px;
+        }
+
+        .member-item {
+            padding: 15px 13px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .member-actions {
+            width: 100%;
+            padding-left: 57px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="workspace-detail-page">
+
+        <!-- Back -->
+        <a href="{% url 'workspace_list' %}" class="back-link">
+            <i class="bi bi-arrow-left"></i>
+            Back to Workspaces
+        </a>
+
+        <!-- Messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-3">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Workspace Header -->
+        <div class="workspace-hero">
+            <div class="d-flex align-items-center gap-3">
+                <div class="workspace-hero-icon">
+                    <i class="bi bi-building"></i>
+                </div>
+
+                <div>
+                    <h2>{{ workspace.name }}</h2>
+                    <p>
+                        {{ workspace.description|default:"No description added." }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="workspace-meta">
+                <div class="workspace-meta-item">
+                    <i class="bi bi-person-circle me-1"></i>
+                    Owner:
+                    <strong>{{ workspace.owner.username }}</strong>
+                </div>
+
+                <div class="workspace-meta-item">
+                    <i class="bi bi-calendar3 me-1"></i>
+                    Created:
+                    <strong>{{ workspace.created_at|date:"d M Y" }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Member -->
+        {% if member_form %}
+            <div class="detail-panel">
+                <div class="panel-heading">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="panel-icon">
+                            <i class="bi bi-person-plus-fill"></i>
+                        </div>
+                        <div>
+                            <h5>Add Team Member</h5>
+                            <p>Invite people to collaborate in this workspace.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-body">
+                    <form method="POST"
+                          action="{% url 'add_workspace_member' workspace.slug %}">
+                        {% csrf_token %}
+
+                        <div class="row g-3">
+
+                            <div class="col-md-5">
+                                <label class="form-label">
+                                    {{ member_form.email.label }}
+                                </label>
+
+                                {{ member_form.email }}
+
+                                {% for error in member_form.email.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">
+                                    {{ member_form.role.label }}
+                                </label>
+
+                                {{ member_form.role }}
+
+                                {% for error in member_form.role.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-md-3 d-flex align-items-end">
+                                <button type="submit" class="btn btn-purple w-100">
+                                    <i class="bi bi-plus-lg me-1"></i>
+                                    Add Member
+                                </button>
+                            </div>
+
+                        </div>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Team Members -->
+        <div class="detail-panel">
+
+            <div class="panel-heading">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="panel-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+
+                    <div>
+                        <h5>Team Members</h5>
+                        <p>People who have access to this workspace.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                {% for member in members %}
+
+                    <div class="member-item">
+
+                        <div class="member-info">
+                            <div class="member-avatar">
+                                {{ member.user.username|first|upper }}
+                            </div>
+
+                            <div>
+                                <div class="member-name">
+                                    {{ member.user.full_name|default:member.user.username }}
+                                </div>
+
+                                <div class="member-email">
+                                    {{ member.user.email }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2 flex-wrap member-actions">
+
+                            <span class="role-badge {% if member.role == 'owner' %}owner-badge{% endif %}">
+                                <i class="bi bi-shield-check me-1"></i>
+                                {{ member.get_role_display }}
+                            </span>
+
+                            {% if user_role == "owner" and member.user_id != workspace.owner_id %}
+                                <form method="POST"
+                                      action="{% url 'remove_workspace_member' workspace.slug member.id %}"
+                                      onsubmit="return confirm('Remove this member from the workspace?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="remove-btn">
+                                        <i class="bi bi-person-x me-1"></i>
+                                        Remove
+                                    </button>
+                                </form>
+
+                            {% elif user_role == "admin" and member.role == "member" and member.user_id != request.user.id %}
+                                <form method="POST"
+                                      action="{% url 'remove_workspace_member' workspace.slug member.id %}"
+                                      onsubmit="return confirm('Remove this member from the workspace?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="remove-btn">
+                                        <i class="bi bi-person-x me-1"></i>
+                                        Remove
+                                    </button>
+                                </form>
+                            {% endif %}
+
+                        </div>
+                    </div>
+
+                {% empty %}
+
+                    <div class="empty-members">
+                        <i class="bi bi-people fs-2 d-block mb-2"></i>
+                        No members found in this workspace.
+                    </div>
+
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

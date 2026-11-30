@@ -1,0 +1,144 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }} | TaskFlow{% endblock %}
+
+{% block extra_style %}
+<style>
+    .detail-header {
+        background: linear-gradient(120deg, #5146d8, #7669ed);
+        color: white;
+        border-radius: 18px;
+        padding: 30px;
+    }
+
+    .detail-card {
+        border: 1px solid #e9edf5;
+        background: white;
+        border-radius: 16px;
+        padding: 23px;
+        height: 100%;
+    }
+
+    .detail-label {
+        color: #8490a5;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin-bottom: 6px;
+    }
+
+    .detail-value {
+        color: #202b40;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .detail-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: #eef2ff;
+        color: #5146d8;
+        display: grid;
+        place-items: center;
+        font-size: 19px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+
+    <div class="mb-4">
+        <a href="{% url 'project_list' %}" class="text-decoration-none text-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to Projects
+        </a>
+    </div>
+
+    <div class="detail-header mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="small opacity-75 mb-2">
+                    <i class="bi bi-folder2-open me-1"></i> PROJECT DETAILS
+                </div>
+
+                <h2 class="fw-bold mb-2">{{ project.name }}</h2>
+
+                <p class="mb-0 opacity-75">
+                    {{ project.description|default:"No description has been added." }}
+                </p>
+            </div>
+
+            <a href="{% url 'project_edit' project.pk %}"
+               class="btn btn-light px-4">
+                <i class="bi bi-pencil me-1"></i> Edit Project
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="detail-card">
+                <div class="detail-icon mb-3"><i class="bi bi-people"></i></div>
+                <div class="detail-label">Workspace</div>
+                <div class="detail-value">{{ project.workspace.name|default:"—" }}</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="detail-card">
+                <div class="detail-icon mb-3"><i class="bi bi-activity"></i></div>
+                <div class="detail-label">Project Status</div>
+                <div class="detail-value">
+                    {{ project.get_status_display|default:project.status }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="detail-card">
+                <div class="detail-icon mb-3"><i class="bi bi-flag"></i></div>
+                <div class="detail-label">Priority</div>
+                <div class="detail-value">
+                    {{ project.get_priority_display|default:project.priority }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="detail-card">
+                <div class="detail-icon mb-3"><i class="bi bi-person"></i></div>
+                <div class="detail-label">Created By</div>
+                <div class="detail-value">{{ project.created_by|default:"—" }}</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="detail-card">
+                <div class="detail-icon mb-3"><i class="bi bi-calendar-event"></i></div>
+                <div class="detail-label">Start Date</div>
+                <div class="detail-value">{{ project.start_date|date:"d M Y"|default:"Not set" }}</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="detail-card">
+                <div class="detail-icon mb-3"><i class="bi bi-calendar-check"></i></div>
+                <div class="detail-label">Due Date</div>
+                <div class="detail-value">{{ project.due_date|date:"d M Y"|default:"Not set" }}</div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'project_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to Projects
+        </a>
+    </div>
+
+</div>
+{% endblock %}

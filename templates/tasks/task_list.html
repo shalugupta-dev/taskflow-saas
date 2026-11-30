@@ -1,0 +1,372 @@
+
+{% extends "base.html" %}
+
+{% block title %}Tasks | TaskFlow{% endblock %}
+
+{% block extra_style %}
+<style>
+    .tasks-header {
+        background: linear-gradient(120deg, #5b35b5, #8061e9, #a78bfa);
+        color: white;
+        padding: 30px;
+        border-radius: 22px;
+        margin-bottom: 26px;
+        box-shadow: 0 12px 30px rgba(91, 53, 181, .18);
+    }
+
+    .tasks-header h2 {
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .tasks-header p {
+        opacity: .88;
+        margin-bottom: 0;
+    }
+
+    .task-stat {
+        background: white;
+        border: 1px solid #eeeaf8;
+        border-radius: 17px;
+        padding: 20px;
+        height: 100%;
+        box-shadow: 0 5px 18px rgba(40, 25, 80, .04);
+    }
+
+    .task-stat-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        background: #f0eaff;
+        color: #7044d5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        margin-bottom: 13px;
+    }
+
+    .task-stat-number {
+        font-size: 27px;
+        font-weight: 800;
+        color: #302744;
+    }
+
+    .task-stat-label {
+        color: #898398;
+        font-size: 13px;
+    }
+
+    .task-toolbar {
+        background: white;
+        padding: 17px;
+        border-radius: 16px;
+        border: 1px solid #eeeaf5;
+        margin-bottom: 22px;
+    }
+
+    .task-card {
+        background: white;
+        border: 1px solid #eeeaf5;
+        border-radius: 18px;
+        padding: 21px;
+        height: 100%;
+        transition: .25s ease;
+        box-shadow: 0 5px 18px rgba(40, 25, 80, .035);
+    }
+
+    .task-card:hover {
+        transform: translateY(-4px);
+        border-color: #d9cafa;
+        box-shadow: 0 12px 28px rgba(91, 53, 181, .09);
+    }
+
+    .task-title {
+        color: #302744;
+        font-size: 16px;
+        font-weight: 750;
+        text-decoration: none;
+    }
+
+    .task-title:hover {
+        color: #7044d5;
+    }
+
+    .task-description {
+        color: #898398;
+        font-size: 13px;
+        line-height: 1.7;
+        min-height: 42px;
+    }
+
+    .task-badge {
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        display: inline-block;
+    }
+
+    .status-todo {
+        background: #f0edf5;
+        color: #746b82;
+    }
+
+    .status-in_progress {
+        background: #eee8ff;
+        color: #7044d5;
+    }
+
+    .status-review {
+        background: #fff3df;
+        color: #b77717;
+    }
+
+    .status-done {
+        background: #e6f8ef;
+        color: #16834e;
+    }
+
+    .priority-high {
+        background: #fff0f0;
+        color: #d34c55;
+    }
+
+    .priority-medium {
+        background: #fff5e5;
+        color: #b77b20;
+    }
+
+    .priority-low {
+        background: #eaf8f0;
+        color: #278452;
+    }
+
+    .task-meta {
+        border-top: 1px solid #f0edf5;
+        padding-top: 14px;
+        margin-top: 15px;
+        color: #817b8d;
+        font-size: 12px;
+    }
+
+    .task-meta i {
+        color: #7953d2;
+        margin-right: 5px;
+    }
+
+    .task-action {
+        background: #f2edff;
+        color: #7044d5;
+        border: none;
+        border-radius: 10px;
+        padding: 9px 14px;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-block;
+        transition: .2s;
+    }
+
+    .task-action:hover {
+        background: #7044d5;
+        color: white;
+    }
+
+    .empty-tasks {
+        background: white;
+        border: 1px dashed #d9cfea;
+        border-radius: 20px;
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .empty-tasks i {
+        font-size: 48px;
+        color: #a58be0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="tasks-header">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2><i class="bi bi-check2-square me-2"></i>Tasks</h2>
+            <p>Manage your tasks, track progress and stay productive.</p>
+        </div>
+
+        <a href="{% url 'task_create' %}"
+           class="btn btn-light fw-bold px-4 py-2">
+            <i class="bi bi-plus-lg me-2"></i>New Task
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-lg-3">
+        <div class="task-stat">
+            <div class="task-stat-icon">
+                <i class="bi bi-list-task"></i>
+            </div>
+            <div class="task-stat-number">{{ tasks|length }}</div>
+            <div class="task-stat-label">Total Tasks</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="task-stat">
+            <div class="task-stat-icon">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+            <div class="task-stat-number">
+                {{ pending_tasks_count|default:"—" }}
+            </div>
+            <div class="task-stat-label">Pending Tasks</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="task-stat">
+            <div class="task-stat-icon">
+                <i class="bi bi-arrow-repeat"></i>
+            </div>
+            <div class="task-stat-number">
+                {{ in_progress_tasks_count|default:"—" }}
+            </div>
+            <div class="task-stat-label">In Progress</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="task-stat">
+            <div class="task-stat-icon">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="task-stat-number">
+                {{ completed_tasks_count|default:"—" }}
+            </div>
+            <div class="task-stat-label">Completed</div>
+        </div>
+    </div>
+
+</div>
+
+<div class="task-toolbar">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h5 class="fw-bold mb-1" style="color:#302744;">
+                All Tasks
+            </h5>
+            <small class="text-muted">
+                View and manage your workspace tasks
+            </small>
+        </div>
+
+        <a href="{% url 'kanban_board' %}"
+           class="task-action">
+            <i class="bi bi-kanban me-1"></i> Kanban Board
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    {% for task in tasks %}
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="task-card">
+
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <span class="task-badge
+                    {% if task.status == 'todo' %}status-todo
+                    {% elif task.status == 'in_progress' %}status-in_progress
+                    {% elif task.status == 'review' %}status-review
+                    {% elif task.status == 'done' %}status-done
+                    {% else %}status-todo{% endif %}">
+                    {{ task.get_status_display }}
+                </span>
+
+                <span class="task-badge
+                    {% if task.priority == 'high' %}priority-high
+                    {% elif task.priority == 'medium' %}priority-medium
+                    {% elif task.priority == 'low' %}priority-low
+                    {% else %}status-todo{% endif %}">
+                    <i class="bi bi-flag me-1"></i>
+                    {{ task.get_priority_display }}
+                </span>
+            </div>
+
+            <div class="mb-2">
+                <a href="{% url 'task_detail' task.pk %}"
+                   class="task-title">
+                    {{ task.title }}
+                </a>
+            </div>
+
+            <p class="task-description">
+                {{ task.description|default:"No description added yet."|truncatewords:16 }}
+            </p>
+
+            <div class="mb-2">
+                <small class="text-muted">
+                    <i class="bi bi-folder2 me-1"></i>
+                    {{ task.project.name|default:"No project" }}
+                </small>
+            </div>
+
+            <div class="task-meta">
+                <div class="d-flex justify-content-between mb-2 gap-2">
+                    <span><i class="bi bi-person"></i>Assigned To</span>
+                    <strong>
+                        {% if task.assigned_to %}
+                            {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}
+                        {% else %}
+                            Unassigned
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="d-flex justify-content-between gap-2">
+                    <span><i class="bi bi-calendar-event"></i>Due Date</span>
+                    <strong>
+                        {% if task.due_date %}
+                            {{ task.due_date|date:"d M Y" }}
+                        {% else %}
+                            Not set
+                        {% endif %}
+                    </strong>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <a href="{% url 'task_detail' task.pk %}"
+                   class="task-action">
+                    View Task <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    {% empty %}
+    <div class="col-12">
+        <div class="empty-tasks">
+            <i class="bi bi-clipboard-plus"></i>
+            <h5 class="fw-bold mt-3" style="color:#302744;">
+                No Tasks Yet
+            </h5>
+            <p class="text-muted">
+                Create your first task and start tracking your work.
+            </p>
+            <a href="{% url 'task_create' %}" class="btn btn-primary px-4">
+                <i class="bi bi-plus-lg me-2"></i>Create Task
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,412 @@
+
+{% extends "base.html" %}
+
+{% block title %}Kanban Board | TaskFlow{% endblock %}
+
+{% block extra_style %}
+<style>
+    .kanban-header {
+        background: linear-gradient(120deg, #5b35b5, #8061e9, #a78bfa);
+        color: white;
+        padding: 30px;
+        border-radius: 22px;
+        margin-bottom: 26px;
+        box-shadow: 0 12px 30px rgba(91, 53, 181, .18);
+    }
+
+    .kanban-header h2 {
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .kanban-header p {
+        opacity: .88;
+        margin-bottom: 0;
+    }
+
+    .kanban-column {
+        background: #f7f5fc;
+        border: 1px solid #eee9f7;
+        border-radius: 18px;
+        padding: 15px;
+        min-height: 430px;
+        height: 100%;
+    }
+
+    .column-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #302744;
+        font-weight: 750;
+        font-size: 14px;
+        margin-bottom: 18px;
+        padding: 5px 2px 13px;
+        border-bottom: 1px solid #e9e2f5;
+    }
+
+    .column-heading {
+        display: flex;
+        align-items: center;
+    }
+
+    .column-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 9px;
+    }
+
+    .dot-todo { background: #9290a2; }
+    .dot-progress { background: #e8a23b; }
+    .dot-review { background: #8061e9; }
+    .dot-done { background: #20a779; }
+
+    .task-count {
+        background: white;
+        color: #7044d5;
+        border: 1px solid #e9e0fa;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .kanban-task {
+        background: white;
+        border: 1px solid #eeeaf5;
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 13px;
+        box-shadow: 0 4px 12px rgba(40, 25, 80, .035);
+        transition: .22s ease;
+    }
+
+    .kanban-task:hover {
+        transform: translateY(-3px);
+        border-color: #d8c9fa;
+        box-shadow: 0 10px 22px rgba(91, 53, 181, .09);
+    }
+
+    .kanban-task h6 {
+        color: #302744;
+        font-weight: 750;
+        font-size: 14px;
+        line-height: 1.5;
+        margin-bottom: 9px;
+    }
+
+    .kanban-task a {
+        text-decoration: none;
+    }
+
+    .kanban-task a:hover h6 {
+        color: #7044d5;
+    }
+
+    .task-project {
+        color: #928ba0;
+        font-size: 12px;
+        margin-bottom: 14px;
+    }
+
+    .task-label {
+        font-size: 10px;
+        font-weight: 750;
+        padding: 5px 9px;
+        border-radius: 20px;
+        display: inline-block;
+    }
+
+    .priority-high {
+        background: #fff0f0;
+        color: #d34c55;
+    }
+
+    .priority-medium {
+        background: #fff5e5;
+        color: #b77b20;
+    }
+
+    .priority-low {
+        background: #eaf8f0;
+        color: #278452;
+    }
+
+    .priority-default {
+        background: #f0edf5;
+        color: #746b82;
+    }
+
+    .task-assignee {
+        color: #817b8d;
+        font-size: 11px;
+        max-width: 105px;
+        overflow-wrap: anywhere;
+        text-align: right;
+    }
+
+    .task-footer {
+        border-top: 1px solid #f1edf7;
+        padding-top: 11px;
+    }
+
+    .empty-column {
+        color: #a29bad;
+        font-size: 12px;
+        text-align: center;
+        padding: 35px 8px;
+    }
+
+    .empty-column i {
+        display: block;
+        font-size: 25px;
+        margin-bottom: 8px;
+        color: #c2b3e4;
+    }
+
+    .board-subtitle {
+        color: #898398;
+        font-size: 13px;
+    }
+
+    @media(max-width: 767px) {
+        .kanban-header {
+            padding: 22px;
+        }
+
+        .kanban-header h2 {
+            font-size: 23px;
+        }
+
+        .kanban-column {
+            min-height: 200px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="kanban-header">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2><i class="bi bi-kanban me-2"></i>Kanban Board</h2>
+            <p>Visualize your workflow and keep every task on track.</p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'task_list' %}"
+               class="btn btn-light fw-bold px-3">
+                <i class="bi bi-list-ul me-1"></i> All Tasks
+            </a>
+
+            <a href="{% url 'task_create' %}"
+               class="btn btn-outline-light fw-bold px-3">
+                <i class="bi bi-plus-lg me-1"></i> New Task
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h5 class="fw-bold mb-1" style="color:#302744;">
+            Workflow Overview
+        </h5>
+        <p class="board-subtitle mb-0">
+            Your tasks organized by their current status
+        </p>
+    </div>
+</div>
+
+<div class="row g-3">
+
+    <!-- TO DO -->
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="kanban-column">
+            <div class="column-title">
+                <span class="column-heading">
+                    <span class="column-dot dot-todo"></span>
+                    To Do
+                </span>
+                <span class="task-count">{{ todo_tasks|length }}</span>
+            </div>
+
+            {% for task in todo_tasks %}
+            <div class="kanban-task">
+                <a href="{% url 'task_detail' task.pk %}">
+                    <h6>{{ task.title }}</h6>
+                </a>
+
+                <div class="task-project">
+                    <i class="bi bi-folder2 me-1"></i>
+                    {{ task.project.name }}
+                </div>
+
+                <div class="task-footer d-flex justify-content-between align-items-center gap-2">
+                    <span class="task-label
+                        {% if task.priority == 'high' %}priority-high
+                        {% elif task.priority == 'medium' %}priority-medium
+                        {% elif task.priority == 'low' %}priority-low
+                        {% else %}priority-default{% endif %}">
+                        {{ task.get_priority_display|default:task.priority }}
+                    </span>
+
+                    <span class="task-assignee">
+                        <i class="bi bi-person-circle me-1"></i>
+                        {{ task.assigned_to|default:"Unassigned" }}
+                    </span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-column">
+                <i class="bi bi-inbox"></i>
+                No tasks here yet
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- IN PROGRESS -->
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="kanban-column">
+            <div class="column-title">
+                <span class="column-heading">
+                    <span class="column-dot dot-progress"></span>
+                    In Progress
+                </span>
+                <span class="task-count">{{ in_progress_tasks|length }}</span>
+            </div>
+
+            {% for task in in_progress_tasks %}
+            <div class="kanban-task">
+                <a href="{% url 'task_detail' task.pk %}">
+                    <h6>{{ task.title }}</h6>
+                </a>
+
+                <div class="task-project">
+                    <i class="bi bi-folder2 me-1"></i>
+                    {{ task.project.name }}
+                </div>
+
+                <div class="task-footer d-flex justify-content-between align-items-center gap-2">
+                    <span class="task-label
+                        {% if task.priority == 'high' %}priority-high
+                        {% elif task.priority == 'medium' %}priority-medium
+                        {% elif task.priority == 'low' %}priority-low
+                        {% else %}priority-default{% endif %}">
+                        {{ task.get_priority_display|default:task.priority }}
+                    </span>
+
+                    <span class="task-assignee">
+                        <i class="bi bi-person-circle me-1"></i>
+                        {{ task.assigned_to|default:"Unassigned" }}
+                    </span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-column">
+                <i class="bi bi-hourglass-split"></i>
+                No tasks here yet
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- REVIEW -->
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="kanban-column">
+            <div class="column-title">
+                <span class="column-heading">
+                    <span class="column-dot dot-review"></span>
+                    Review
+                </span>
+                <span class="task-count">{{ review_tasks|length }}</span>
+            </div>
+
+            {% for task in review_tasks %}
+            <div class="kanban-task">
+                <a href="{% url 'task_detail' task.pk %}">
+                    <h6>{{ task.title }}</h6>
+                </a>
+
+                <div class="task-project">
+                    <i class="bi bi-folder2 me-1"></i>
+                    {{ task.project.name }}
+                </div>
+
+                <div class="task-footer d-flex justify-content-between align-items-center gap-2">
+                    <span class="task-label
+                        {% if task.priority == 'high' %}priority-high
+                        {% elif task.priority == 'medium' %}priority-medium
+                        {% elif task.priority == 'low' %}priority-low
+                        {% else %}priority-default{% endif %}">
+                        {{ task.get_priority_display|default:task.priority }}
+                    </span>
+
+                    <span class="task-assignee">
+                        <i class="bi bi-person-circle me-1"></i>
+                        {{ task.assigned_to|default:"Unassigned" }}
+                    </span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-column">
+                <i class="bi bi-eye"></i>
+                No tasks here yet
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- COMPLETED -->
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="kanban-column">
+            <div class="column-title">
+                <span class="column-heading">
+                    <span class="column-dot dot-done"></span>
+                    Completed
+                </span>
+                <span class="task-count">{{ done_tasks|length }}</span>
+            </div>
+
+            {% for task in done_tasks %}
+            <div class="kanban-task">
+                <a href="{% url 'task_detail' task.pk %}">
+                    <h6>{{ task.title }}</h6>
+                </a>
+
+                <div class="task-project">
+                    <i class="bi bi-folder2 me-1"></i>
+                    {{ task.project.name }}
+                </div>
+
+                <div class="task-footer d-flex justify-content-between align-items-center gap-2">
+                    <span class="task-label
+                        {% if task.priority == 'high' %}priority-high
+                        {% elif task.priority == 'medium' %}priority-medium
+                        {% elif task.priority == 'low' %}priority-low
+                        {% else %}priority-default{% endif %}">
+                        {{ task.get_priority_display|default:task.priority }}
+                    </span>
+
+                    <span class="task-assignee">
+                        <i class="bi bi-person-circle me-1"></i>
+                        {{ task.assigned_to|default:"Unassigned" }}
+                    </span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-column">
+                <i class="bi bi-check2-circle"></i>
+                No completed tasks yet
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

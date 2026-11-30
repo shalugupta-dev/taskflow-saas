@@ -1,0 +1,354 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ task.title }} | TaskFlow{% endblock %}
+
+{% block extra_style %}
+<style>
+    .detail-hero {
+        background: linear-gradient(120deg, #5b35b5, #8061e9, #a78bfa);
+        color: white;
+        border-radius: 22px;
+        padding: 30px;
+        box-shadow: 0 12px 30px rgba(91, 53, 181, .16);
+    }
+
+    .detail-hero h2 {
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .detail-hero p {
+        opacity: .88;
+        line-height: 1.7;
+    }
+
+    .back-link {
+        color: #817b8d;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .back-link:hover {
+        color: #7044d5;
+    }
+
+    .detail-card {
+        background: white;
+        border: 1px solid #eeeaf5;
+        border-radius: 18px;
+        padding: 22px;
+        height: 100%;
+        box-shadow: 0 5px 18px rgba(40, 25, 80, .035);
+        transition: .2s ease;
+    }
+
+    .detail-card:hover {
+        border-color: #dfd2fa;
+        box-shadow: 0 9px 24px rgba(91, 53, 181, .06);
+    }
+
+    .detail-icon {
+        width: 46px;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f0eaff;
+        color: #7044d5;
+        border-radius: 14px;
+        font-size: 20px;
+        margin-bottom: 15px;
+    }
+
+    .detail-label {
+        font-size: 11px;
+        font-weight: 750;
+        color: #928ba0;
+        text-transform: uppercase;
+        letter-spacing: .7px;
+        margin-bottom: 7px;
+    }
+
+    .detail-value {
+        font-weight: 700;
+        color: #302744;
+        font-size: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    .section-title {
+        font-weight: 800;
+        color: #302744;
+    }
+
+    .comments-card {
+        background: white;
+        border: 1px solid #eeeaf5;
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: 0 5px 18px rgba(40, 25, 80, .035);
+    }
+
+    .comment-card {
+        background: #faf9fd;
+        border: 1px solid #f0edf5;
+        border-radius: 14px;
+        padding: 17px;
+        margin-bottom: 13px;
+    }
+
+    .comment-avatar {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        border-radius: 50%;
+        background: #eee7ff;
+        color: #7044d5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+    }
+
+    .comment-content {
+        color: #625a70;
+        font-size: 14px;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .empty-comments {
+        text-align: center;
+        padding: 30px 10px;
+        color: #928ba0;
+    }
+
+    .empty-comments i {
+        font-size: 35px;
+        color: #b6a2e2;
+    }
+
+    .detail-action {
+        border-radius: 11px;
+        padding: 10px 18px;
+        font-weight: 700;
+    }
+
+    @media(max-width: 576px) {
+        .detail-hero {
+            padding: 22px;
+        }
+
+        .detail-hero h2 {
+            font-size: 22px;
+        }
+
+        .comments-card {
+            padding: 17px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Back Navigation -->
+<div class="mb-4">
+    <a href="{% url 'task_list' %}" class="back-link">
+        <i class="bi bi-arrow-left me-2"></i>Back to Tasks
+    </a>
+</div>
+
+<!-- Task Header -->
+<div class="detail-hero mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+
+        <div class="flex-grow-1">
+            <div class="small fw-bold mb-2" style="opacity:.8;">
+                <i class="bi bi-check2-square me-1"></i>
+                TASK DETAILS
+            </div>
+
+            <h2 class="mb-3">{{ task.title }}</h2>
+
+            <p class="mb-0">
+                {{ task.description|default:"No description added for this task." }}
+            </p>
+        </div>
+
+        <a href="{% url 'task_edit' task.pk %}"
+           class="btn btn-light detail-action">
+            <i class="bi bi-pencil me-1"></i>
+            Edit Task
+        </a>
+
+    </div>
+</div>
+
+<!-- Task Information -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="section-title mb-0">Task Information</h5>
+    <span class="small text-muted">Task overview</span>
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="detail-card">
+            <div class="detail-icon">
+                <i class="bi bi-activity"></i>
+            </div>
+            <div class="detail-label">Status</div>
+            <div class="detail-value">
+                {{ task.get_status_display|default:task.status }}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="detail-card">
+            <div class="detail-icon">
+                <i class="bi bi-flag"></i>
+            </div>
+            <div class="detail-label">Priority</div>
+            <div class="detail-value">
+                {{ task.get_priority_display|default:task.priority }}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="detail-card">
+            <div class="detail-icon">
+                <i class="bi bi-person-check"></i>
+            </div>
+            <div class="detail-label">Assigned To</div>
+            <div class="detail-value">
+                {{ task.assigned_to|default:"Unassigned" }}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="detail-card">
+            <div class="detail-icon">
+                <i class="bi bi-calendar-event"></i>
+            </div>
+            <div class="detail-label">Due Date</div>
+            <div class="detail-value">
+                {{ task.due_date|date:"d M Y"|default:"Not set" }}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <div class="detail-card">
+            <div class="detail-icon">
+                <i class="bi bi-folder2-open"></i>
+            </div>
+            <div class="detail-label">Project</div>
+            <div class="detail-value">
+                {{ task.project.name|default:"—" }}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <div class="detail-card">
+            <div class="detail-icon">
+                <i class="bi bi-person-badge"></i>
+            </div>
+            <div class="detail-label">Created By</div>
+            <div class="detail-value">
+                {{ task.created_by|default:"—" }}
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Comments Section -->
+{% if comments is not None %}
+<div class="comments-card mb-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h5 class="section-title mb-1">
+                <i class="bi bi-chat-dots me-2" style="color:#7953d2;"></i>
+                Comments
+            </h5>
+            <small class="text-muted">
+                Team discussion about this task
+            </small>
+        </div>
+
+        <span class="badge rounded-pill px-3 py-2"
+              style="background:#eee8ff;color:#7044d5;">
+            {{ comments|length }} Comments
+        </span>
+    </div>
+
+    {% for comment in comments %}
+    <div class="comment-card">
+
+        <div class="d-flex align-items-start gap-3">
+
+            <div class="comment-avatar">
+                {{ comment.user.username|first|upper }}
+            </div>
+
+            <div class="flex-grow-1">
+
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <strong style="color:#302744;">
+                        {{ comment.user }}
+                    </strong>
+
+                    <small class="text-muted">
+                        <i class="bi bi-clock me-1"></i>
+                        {{ comment.created_at|date:"d M Y, h:i A" }}
+                    </small>
+                </div>
+
+                <p class="comment-content mb-0 mt-2">
+                    {{ comment.content }}
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+
+    {% empty %}
+    <div class="empty-comments">
+        <i class="bi bi-chat-square-text"></i>
+        <h6 class="fw-bold mt-3" style="color:#302744;">
+            No Comments Yet
+        </h6>
+        <p class="small mb-0">
+            Comments will appear here when your team starts a discussion.
+        </p>
+    </div>
+    {% endfor %}
+
+</div>
+{% endif %}
+
+<!-- Bottom Navigation -->
+<div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'task_list' %}"
+       class="btn btn-outline-secondary detail-action">
+        <i class="bi bi-arrow-left me-1"></i>
+        Back to Tasks
+    </a>
+
+    <a href="{% url 'kanban_board' %}"
+       class="btn btn-outline-primary detail-action">
+        <i class="bi bi-kanban me-1"></i>
+        Kanban Board
+    </a>
+</div>
+
+{% endblock %}

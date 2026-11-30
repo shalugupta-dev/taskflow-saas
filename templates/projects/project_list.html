@@ -1,0 +1,354 @@
+
+{% extends "base.html" %}
+
+{% block title %}Projects | TaskFlow{% endblock %}
+
+{% block extra_style %}
+<style>
+    .projects-header {
+        background: linear-gradient(120deg, #5b35b5, #8061e9, #a78bfa);
+        color: white;
+        padding: 30px;
+        border-radius: 22px;
+        margin-bottom: 26px;
+        box-shadow: 0 12px 30px rgba(91, 53, 181, .18);
+    }
+
+    .projects-header h2 {
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .projects-header p {
+        opacity: .88;
+        margin-bottom: 0;
+    }
+
+    .project-summary {
+        background: white;
+        border: 1px solid #eeeaf8;
+        border-radius: 17px;
+        padding: 20px;
+        height: 100%;
+        box-shadow: 0 5px 18px rgba(40, 25, 80, .04);
+    }
+
+    .summary-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f0eaff;
+        color: #7044d5;
+        font-size: 20px;
+        margin-bottom: 14px;
+    }
+
+    .summary-number {
+        font-size: 27px;
+        font-weight: 800;
+        color: #29213d;
+    }
+
+    .summary-label {
+        color: #898398;
+        font-size: 13px;
+    }
+
+    .project-card {
+        background: white;
+        border: 1px solid #eeeaf5;
+        border-radius: 19px;
+        padding: 22px;
+        height: 100%;
+        transition: .25s ease;
+        box-shadow: 0 5px 18px rgba(40, 25, 80, .035);
+    }
+
+    .project-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 14px 30px rgba(91, 53, 181, .10);
+        border-color: #d9cafa;
+    }
+
+    .project-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #eee7ff, #f7f3ff);
+        color: #7044d5;
+        font-size: 21px;
+    }
+
+    .project-title {
+        color: #302744;
+        font-size: 17px;
+        font-weight: 750;
+        text-decoration: none;
+    }
+
+    .project-title:hover {
+        color: #7044d5;
+    }
+
+    .project-description {
+        color: #898398;
+        font-size: 13px;
+        line-height: 1.7;
+        min-height: 44px;
+    }
+
+    .project-meta {
+        border-top: 1px solid #f0edf5;
+        padding-top: 15px;
+        margin-top: 16px;
+        color: #817b8d;
+        font-size: 12px;
+    }
+
+    .project-meta i {
+        color: #7953d2;
+        margin-right: 5px;
+    }
+
+    .project-badge {
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        display: inline-block;
+    }
+
+    .status-active {
+        background: #e6f8ef;
+        color: #16834e;
+    }
+
+    .status-completed {
+        background: #e8f0ff;
+        color: #3566bd;
+    }
+
+    .status-on_hold {
+        background: #fff3df;
+        color: #b77717;
+    }
+
+    .status-default {
+        background: #f0edf5;
+        color: #746b82;
+    }
+
+    .priority-high {
+        background: #fff0f0;
+        color: #d34c55;
+    }
+
+    .priority-medium {
+        background: #fff5e5;
+        color: #b77b20;
+    }
+
+    .priority-low {
+        background: #eaf8f0;
+        color: #278452;
+    }
+
+    .project-action {
+        background: #f2edff;
+        color: #7044d5;
+        border: none;
+        border-radius: 10px;
+        padding: 9px 14px;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .project-action:hover {
+        background: #7044d5;
+        color: white;
+    }
+
+    .empty-projects {
+        background: white;
+        border: 1px dashed #d9cfea;
+        border-radius: 20px;
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .empty-projects i {
+        font-size: 48px;
+        color: #a58be0;
+    }
+
+    @media(max-width: 576px) {
+        .projects-header {
+            padding: 22px;
+        }
+        .projects-header h2 {
+            font-size: 23px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="projects-header">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2><i class="bi bi-kanban me-2"></i>Projects</h2>
+            <p>Organize your work, manage teams and track project progress.</p>
+        </div>
+
+        <a href="{% url 'project_create' %}" class="btn btn-light fw-bold px-4 py-2">
+            <i class="bi bi-plus-lg me-2"></i>New Project
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-4">
+        <div class="project-summary">
+            <div class="summary-icon">
+                <i class="bi bi-folder2-open"></i>
+            </div>
+            <div class="summary-number">{{ projects|length }}</div>
+            <div class="summary-label">Total Projects</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-4">
+        <div class="project-summary">
+            <div class="summary-icon">
+                <i class="bi bi-lightning-charge"></i>
+            </div>
+            <div class="summary-number">
+                {{ active_projects_count|default:"—" }}
+            </div>
+            <div class="summary-label">Active Projects</div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="project-summary">
+            <div class="summary-icon">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+            <div class="summary-number">
+                {{ completed_projects_count|default:"—" }}
+            </div>
+            <div class="summary-label">Completed Projects</div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h5 class="fw-bold mb-1" style="color:#302744;">All Projects</h5>
+        <small class="text-muted">Your workspace projects</small>
+    </div>
+    <span class="badge rounded-pill px-3 py-2"
+          style="background:#eee8ff;color:#7044d5;">
+        {{ projects|length }} Projects
+    </span>
+</div>
+
+<div class="row g-4">
+
+    {% for project in projects %}
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="project-card">
+
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="project-icon">
+                    <i class="bi bi-kanban"></i>
+                </div>
+
+                <span class="project-badge
+                    {% if project.status == 'active' %}status-active
+                    {% elif project.status == 'completed' %}status-completed
+                    {% elif project.status == 'on_hold' %}status-on_hold
+                    {% else %}status-default{% endif %}">
+                    {{ project.get_status_display }}
+                </span>
+            </div>
+
+            <div class="mb-2">
+                <a href="{% url 'project_detail' project.pk %}"
+                   class="project-title">
+                    {{ project.name }}
+                </a>
+            </div>
+
+            <p class="project-description">
+                {{ project.description|default:"No description added yet."|truncatewords:18 }}
+            </p>
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="project-badge
+                    {% if project.priority == 'high' %}priority-high
+                    {% elif project.priority == 'medium' %}priority-medium
+                    {% elif project.priority == 'low' %}priority-low
+                    {% else %}status-default{% endif %}">
+                    <i class="bi bi-flag me-1"></i>
+                    {{ project.get_priority_display }}
+                </span>
+            </div>
+
+            <div class="project-meta">
+                <div class="d-flex justify-content-between mb-2">
+                    <span><i class="bi bi-people"></i>Workspace</span>
+                    <strong>{{ project.workspace.name|default:"—" }}</strong>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <span><i class="bi bi-calendar-event"></i>Due Date</span>
+                    <strong>
+                        {% if project.due_date %}
+                            {{ project.due_date|date:"d M Y" }}
+                        {% else %}
+                            Not set
+                        {% endif %}
+                    </strong>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <a href="{% url 'project_detail' project.pk %}"
+                   class="project-action d-inline-block">
+                    View Project <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    {% empty %}
+    <div class="col-12">
+        <div class="empty-projects">
+            <i class="bi bi-folder-plus"></i>
+            <h5 class="fw-bold mt-3" style="color:#302744;">
+                No Projects Yet
+            </h5>
+            <p class="text-muted">
+                Create your first project and start organizing your work.
+            </p>
+            <a href="{% url 'project_create' %}" class="btn btn-primary px-4">
+                <i class="bi bi-plus-lg me-2"></i>Create Project
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

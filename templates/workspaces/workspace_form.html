@@ -1,0 +1,210 @@
+ 
+{% extends "base.html" %}
+
+{% block title %}Create Workspace | TaskFlow{% endblock %}
+
+{% block extra_style %}
+<style>
+    .workspace-form-wrapper {
+        max-width: 760px;
+        margin: 20px auto;
+    }
+
+    .workspace-form-card {
+        background: #fff;
+        border: 1px solid #eceaf5;
+        border-radius: 20px;
+        padding: 32px;
+        box-shadow: 0 8px 30px rgba(35, 25, 75, 0.06);
+    }
+
+    .workspace-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .workspace-icon {
+        width: 56px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f0ebff;
+        color: #7047eb;
+        border-radius: 16px;
+        font-size: 26px;
+    }
+
+    .workspace-header h3 {
+        color: #21183d;
+        font-weight: 750;
+        margin-bottom: 5px;
+    }
+
+    .workspace-header p {
+        color: #858096;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .workspace-field {
+        margin-bottom: 22px;
+    }
+
+    .workspace-field label {
+        display: block;
+        color: #37304c;
+        font-weight: 650;
+        margin-bottom: 8px;
+    }
+
+    .workspace-field input,
+    .workspace-field select,
+    .workspace-field textarea {
+        width: 100%;
+        border: 1px solid #e5e1ef;
+        border-radius: 10px;
+        padding: 11px 13px;
+        color: #302747;
+        background: #fff;
+        transition: .2s;
+    }
+
+    .workspace-field input:focus,
+    .workspace-field select:focus,
+    .workspace-field textarea:focus {
+        outline: none;
+        border-color: #8055ed;
+        box-shadow: 0 0 0 3px rgba(128, 85, 237, .12);
+    }
+
+    .workspace-field textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .workspace-field .helptext {
+        display: block;
+        color: #898397;
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    .workspace-field .errorlist {
+        color: #dc3545;
+        font-size: 13px;
+        padding-left: 18px;
+        margin-top: 7px;
+    }
+
+    .workspace-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        border-top: 1px solid #f0edf5;
+        padding-top: 23px;
+        margin-top: 10px;
+    }
+
+    .btn-workspace-save {
+        background: linear-gradient(135deg, #7047eb, #9865f5);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 11px 23px;
+        font-weight: 650;
+    }
+
+    .btn-workspace-save:hover {
+        color: white;
+        opacity: .92;
+        transform: translateY(-1px);
+    }
+
+    .btn-workspace-cancel {
+        background: #f3f1f8;
+        color: #514767;
+        border-radius: 10px;
+        padding: 11px 23px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .btn-workspace-cancel:hover {
+        background: #e9e5f2;
+        color: #392b5c;
+    }
+
+    @media(max-width: 576px) {
+        .workspace-form-card {
+            padding: 21px;
+        }
+
+        .workspace-actions > * {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="workspace-form-wrapper">
+    <div class="workspace-form-card">
+
+        <div class="workspace-header">
+            <div class="workspace-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+
+            <div>
+                <h3>Create Workspace</h3>
+                <p>Create a shared space for your team.</p>
+            </div>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="workspace-field">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}
+                            <span class="text-danger">*</span>
+                        {% endif %}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="helptext">{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+
+            <div class="workspace-actions">
+                <button type="submit" class="btn-workspace-save">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Create Workspace
+                </button>
+
+                <a href="{% url 'workspace_list' %}" class="btn-workspace-cancel">
+                    Cancel
+                </a>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

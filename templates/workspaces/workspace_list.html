@@ -1,0 +1,272 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Workspaces | TaskFlow{% endblock %}
+
+{% block extra_style %}
+<style>
+    .workspace-page {
+        max-width: 1150px;
+        margin: 0 auto;
+    }
+
+    .workspace-hero {
+        background: linear-gradient(120deg, #5427b8, #8055df);
+        color: white;
+        border-radius: 20px;
+        padding: 28px 30px;
+        margin-bottom: 28px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        box-shadow: 0 12px 30px rgba(91,55,180,.16);
+    }
+
+    .workspace-hero h2 {
+        font-weight: 800;
+        margin-bottom: 7px;
+    }
+
+    .workspace-hero p {
+        color: rgba(255,255,255,.78);
+        margin: 0;
+    }
+
+    .workspace-hero-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 17px;
+        background: rgba(255,255,255,.17);
+        display: grid;
+        place-items: center;
+        font-size: 27px;
+    }
+
+    .create-workspace-btn {
+        background: white;
+        color: #6035bf;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 17px;
+        font-weight: 750;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .create-workspace-btn:hover {
+        background: #f1ebff;
+        color: #4c259e;
+        transform: translateY(-2px);
+    }
+
+    .workspace-card {
+        height: 100%;
+        background: white;
+        border: 1px solid #eceaf4;
+        border-radius: 18px;
+        padding: 23px;
+        transition: .25s ease;
+        box-shadow: 0 5px 18px rgba(40,30,80,.035);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .workspace-card:hover {
+        transform: translateY(-5px);
+        border-color: #d8c9f7;
+        box-shadow: 0 14px 30px rgba(70,45,130,.09);
+    }
+
+    .workspace-icon {
+        width: 51px;
+        height: 51px;
+        border-radius: 15px;
+        background: #eee8ff;
+        color: #7045cc;
+        display: grid;
+        place-items: center;
+        font-size: 23px;
+        margin-bottom: 19px;
+    }
+
+    .workspace-card h5 {
+        color: #29334d;
+        font-weight: 800;
+        margin-bottom: 9px;
+        overflow-wrap: anywhere;
+    }
+
+    .workspace-description {
+        color: #80899d;
+        font-size: 13px;
+        line-height: 1.7;
+        min-height: 45px;
+        margin-bottom: 20px;
+    }
+
+    .workspace-owner {
+        background: #f8f6fc;
+        border-radius: 10px;
+        padding: 11px 12px;
+        color: #707990;
+        font-size: 12px;
+        margin-top: auto;
+        margin-bottom: 17px;
+    }
+
+    .workspace-owner i {
+        color: #7950d8;
+    }
+
+    .workspace-view-btn {
+        display: block;
+        width: 100%;
+        text-align: center;
+        text-decoration: none;
+        padding: 10px;
+        background: #f1ebff;
+        color: #7045cc;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 750;
+        transition: .2s;
+    }
+
+    .workspace-view-btn:hover {
+        background: #7045cc;
+        color: white;
+    }
+
+    .empty-workspace {
+        background: white;
+        border: 1px dashed #d9d2e9;
+        border-radius: 18px;
+        padding: 65px 20px;
+        text-align: center;
+    }
+
+    .empty-workspace-icon {
+        width: 76px;
+        height: 76px;
+        margin: 0 auto 18px;
+        border-radius: 22px;
+        background: #f1ebff;
+        color: #7950d8;
+        display: grid;
+        place-items: center;
+        font-size: 32px;
+    }
+
+    .empty-workspace h5 {
+        font-weight: 800;
+        color: #29334d;
+    }
+
+    .empty-workspace p {
+        color: #8992a5;
+        font-size: 13px;
+    }
+
+    @media(max-width: 576px) {
+        .workspace-hero {
+            padding: 22px 19px;
+        }
+
+        .workspace-card {
+            padding: 19px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="workspace-page">
+
+        <!-- Header -->
+        <div class="workspace-hero">
+            <div class="d-flex align-items-center gap-3">
+                <div class="workspace-hero-icon">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+
+                <div>
+                    <h2>My Workspaces</h2>
+                    <p>Manage your teams and collaborate on projects.</p>
+                </div>
+            </div>
+
+            <a href="{% url 'workspace_create' %}" class="create-workspace-btn">
+                <i class="bi bi-plus-lg me-1"></i>
+                Create Workspace
+            </a>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-3" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Workspace Cards -->
+        <div class="row g-4">
+
+            {% for workspace in workspaces %}
+                <div class="col-md-6 col-xl-4">
+                    <div class="workspace-card">
+
+                        <div class="workspace-icon">
+                            <i class="bi bi-building"></i>
+                        </div>
+
+                        <h5>{{ workspace.name }}</h5>
+
+                        <p class="workspace-description">
+                            {{ workspace.description|default:"No description added."|truncatewords:20 }}
+                        </p>
+
+                        <div class="workspace-owner">
+                            <i class="bi bi-person-circle me-2"></i>
+                            <strong>Owner:</strong>
+                            {{ workspace.owner.username }}
+                        </div>
+
+                        <a href="{% url 'workspace_detail' workspace.slug %}"
+                           class="workspace-view-btn">
+                            View Workspace
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+            {% empty %}
+                <div class="col-12">
+                    <div class="empty-workspace">
+                        <div class="empty-workspace-icon">
+                            <i class="bi bi-people"></i>
+                        </div>
+
+                        <h5>No Workspaces Yet</h5>
+
+                        <p>Create your first workspace and start collaborating with your team.</p>
+
+                        <a href="{% url 'workspace_create' %}" class="btn btn-purple mt-3">
+                            <i class="bi bi-plus-lg me-1"></i>
+                            Create Workspace
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}

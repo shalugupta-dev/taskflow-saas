@@ -1,0 +1,10 @@
+Django>=5.2,<5.3
+djangorestframework>=3.16,<4.0
+Pillow>=11.0
+python-dotenv>=1.0
+pytest>=8.0
+pytest-django>=4.11
+whitenoise>=6.9
+gunicorn>=23.0
+dj-database-url>=2.3
+psycopg[binary]>=3.2

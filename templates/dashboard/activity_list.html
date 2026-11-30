@@ -1,0 +1,458 @@
+
+{% extends "base.html" %}
+
+{% block title %}Activity Logs | TaskFlow{% endblock %}
+
+{% block extra_style %}
+<style>
+    .activity-page {
+        max-width: 1150px;
+        margin: 0 auto;
+    }
+
+    .activity-hero {
+        background: linear-gradient(120deg, #5427b8, #8055df);
+        border-radius: 20px;
+        padding: 28px 30px;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 25px;
+        box-shadow: 0 12px 30px rgba(91,55,180,.16);
+    }
+
+    .activity-hero h2 {
+        font-weight: 800;
+        margin-bottom: 7px;
+    }
+
+    .activity-hero p {
+        color: rgba(255,255,255,.78);
+        margin: 0;
+    }
+
+    .activity-hero-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 17px;
+        background: rgba(255,255,255,.17);
+        display: grid;
+        place-items: center;
+        font-size: 27px;
+    }
+
+    .activity-count {
+        background: white;
+        color: #6840bd;
+        border-radius: 12px;
+        padding: 12px 17px;
+        font-weight: 800;
+        font-size: 14px;
+    }
+
+    .activity-panel {
+        background: white;
+        border: 1px solid #eceaf4;
+        border-radius: 17px;
+        box-shadow: 0 5px 20px rgba(40,30,80,.035);
+        margin-bottom: 23px;
+        overflow: hidden;
+    }
+
+    .panel-heading {
+        padding: 20px 23px;
+        border-bottom: 1px solid #f0eef6;
+    }
+
+    .panel-heading h5 {
+        font-weight: 800;
+        color: #26304a;
+        margin-bottom: 4px;
+    }
+
+    .panel-heading p {
+        color: #8992a5;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .filter-body {
+        padding: 23px;
+    }
+
+    .form-label {
+        color: #3d4660;
+        font-weight: 700;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .form-control, .form-select {
+        border: 1px solid #e5e1ef;
+        border-radius: 10px;
+        padding: 11px 13px;
+        font-size: 13px;
+        box-shadow: none;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #9876e5;
+        box-shadow: 0 0 0 3px rgba(121,80,216,.10);
+    }
+
+    .btn-purple {
+        background: #7045cc;
+        color: white;
+        border: 1px solid #7045cc;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    .btn-purple:hover {
+        background: #5933ad;
+        border-color: #5933ad;
+        color: white;
+    }
+
+    .btn-reset {
+        border: 1px solid #e2dcef;
+        color: #6d7183;
+        background: white;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    .btn-reset:hover {
+        background: #f6f2ff;
+        color: #7045cc;
+        border-color: #d8c9f7;
+    }
+
+    .activity-item {
+        display: flex;
+        gap: 16px;
+        padding: 21px 23px;
+        border-bottom: 1px solid #f0eef5;
+        transition: background .2s;
+    }
+
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+
+    .activity-item:hover {
+        background: #fbfaff;
+    }
+
+    .activity-avatar {
+        width: 46px;
+        height: 46px;
+        min-width: 46px;
+        border-radius: 14px;
+        background: #eee8ff;
+        color: #7045cc;
+        display: grid;
+        place-items: center;
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .activity-user {
+        font-size: 14px;
+        font-weight: 800;
+        color: #29334d;
+    }
+
+    .activity-action {
+        font-size: 13px;
+        color: #6f7890;
+        margin-top: 5px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .activity-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 17px;
+        margin-top: 12px;
+    }
+
+    .activity-meta small {
+        color: #9199aa;
+        font-size: 11px;
+    }
+
+    .activity-type {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+        margin-top: 9px;
+    }
+
+    .type-created {
+        background: #e5f8ed;
+        color: #218653;
+    }
+
+    .type-updated {
+        background: #eee8ff;
+        color: #7045cc;
+    }
+
+    .type-deleted {
+        background: #ffebeb;
+        color: #d34a4a;
+    }
+
+    .type-comment {
+        background: #e4f5ff;
+        color: #2380b4;
+    }
+
+    .type-default {
+        background: #f0f2f6;
+        color: #707b91;
+    }
+
+    .empty-state {
+        padding: 65px 20px;
+        text-align: center;
+    }
+
+    .empty-icon {
+        width: 76px;
+        height: 76px;
+        margin: 0 auto 18px;
+        border-radius: 22px;
+        background: #f1ebff;
+        color: #7950d8;
+        display: grid;
+        place-items: center;
+        font-size: 32px;
+    }
+
+    .empty-state h5 {
+        color: #29334d;
+        font-weight: 800;
+    }
+
+    .empty-state p {
+        color: #8992a5;
+        font-size: 13px;
+    }
+
+    @media(max-width: 576px) {
+        .activity-hero {
+            padding: 22px 19px;
+        }
+
+        .activity-item {
+            padding: 17px 13px;
+            gap: 11px;
+        }
+
+        .activity-avatar {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+        }
+
+        .filter-body {
+            padding: 17px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="activity-page">
+
+        <!-- Header -->
+        <div class="activity-hero">
+            <div class="d-flex align-items-center gap-3">
+                <div class="activity-hero-icon">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+
+                <div>
+                    <h2>Activity Timeline</h2>
+                    <p>Track everything happening across your workspaces.</p>
+                </div>
+            </div>
+
+            <div class="activity-count">
+                <i class="bi bi-activity me-1"></i>
+                {{ total_activities }} Activities
+            </div>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="activity-panel">
+            <div class="panel-heading">
+                <h5><i class="bi bi-funnel me-2"></i>Filter Activities</h5>
+                <p>Find specific activities using search and workspace filters.</p>
+            </div>
+
+            <div class="filter-body">
+                <form method="GET" class="row g-3">
+
+                    <div class="col-md-5">
+                        <label class="form-label">Search Activities</label>
+                        <input
+                            type="text"
+                            name="search"
+                            class="form-control"
+                            placeholder="Search action, user or workspace..."
+                            value="{{ search_query }}"
+                        >
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Filter Workspace</label>
+                        <select name="workspace" class="form-select">
+                            <option value="">All Workspaces</option>
+
+                            {% for workspace in workspaces %}
+                                <option
+                                    value="{{ workspace.id }}"
+                                    {% if selected_workspace == workspace.id|stringformat:"s" %}selected{% endif %}
+                                >
+                                    {{ workspace.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 d-flex align-items-end gap-2">
+                        <button type="submit" class="btn btn-purple">
+                            <i class="bi bi-search me-1"></i> Apply
+                        </button>
+
+                        <a href="{% url 'activity_list' %}" class="btn btn-reset">
+                            Reset
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+        <!-- Activity Timeline -->
+        <div class="activity-panel">
+
+            <div class="panel-heading">
+                <h5>
+                    <i class="bi bi-list-ul me-2"></i>
+                    Recent Activities
+                </h5>
+                <p>Latest workspace updates and actions.</p>
+            </div>
+
+            <div>
+                {% for activity in activities %}
+
+                    <div class="activity-item">
+
+                        <!-- Avatar -->
+                        <div class="activity-avatar">
+                            {% if activity.user %}
+                                {{ activity.user.username|first|upper }}
+                            {% else %}
+                                ?
+                            {% endif %}
+                        </div>
+
+                        <!-- Details -->
+                        <div class="flex-grow-1">
+
+                            <div class="activity-user">
+                                {% if activity.user %}
+                                    {{ activity.user.full_name|default:activity.user.username }}
+                                {% else %}
+                                    Deleted User
+                                {% endif %}
+                            </div>
+
+                            <div class="activity-action">
+                                {{ activity.action }}
+                            </div>
+
+                            <!-- Activity Type -->
+                            <div>
+                                {% if "Created task:" in activity.action %}
+                                    <span class="activity-type type-created">
+                                        <i class="bi bi-plus-circle me-1"></i>Created
+                                    </span>
+
+                                {% elif "Updated task:" in activity.action %}
+                                    <span class="activity-type type-updated">
+                                        <i class="bi bi-pencil me-1"></i>Updated
+                                    </span>
+
+                                {% elif "Deleted" in activity.action %}
+                                    <span class="activity-type type-deleted">
+                                        <i class="bi bi-trash me-1"></i>Deleted
+                                    </span>
+
+                                {% elif "Commented on task:" in activity.action %}
+                                    <span class="activity-type type-comment">
+                                        <i class="bi bi-chat-dots me-1"></i>Comment
+                                    </span>
+
+                                {% else %}
+                                    <span class="activity-type type-default">
+                                        <i class="bi bi-lightning me-1"></i>Activity
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Meta -->
+                            <div class="activity-meta">
+                                <small>
+                                    <i class="bi bi-people me-1"></i>
+                                    <strong>Workspace:</strong>
+                                    {{ activity.workspace.name }}
+                                </small>
+
+                                <small>
+                                    <i class="bi bi-clock me-1"></i>
+                                    {{ activity.created_at|date:"d M Y, h:i A" }}
+                                </small>
+                            </div>
+
+                        </div>
+                    </div>
+
+                {% empty %}
+
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="bi bi-clipboard-x"></i>
+                        </div>
+
+                        <h5>No Activities Found</h5>
+
+                        <p class="mb-0">
+                            Activities will appear here when users create,
+                            update or delete tasks and add comments.
+                        </p>
+                    </div>
+
+                {% endfor %}
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,317 @@
+
+{% extends "base.html" %}
+
+{% block title %}Notifications | TaskFlow{% endblock %}
+
+{% block extra_style %}
+<style>
+    .notification-page {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .notification-hero {
+        background: linear-gradient(120deg, #5427b8, #8055df);
+        color: white;
+        border-radius: 20px;
+        padding: 28px 30px;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        box-shadow: 0 12px 30px rgba(91, 55, 180, .17);
+    }
+
+    .notification-hero h2 {
+        font-weight: 800;
+        margin-bottom: 6px;
+    }
+
+    .notification-hero p {
+        color: rgba(255,255,255,.78);
+        margin: 0;
+    }
+
+    .notification-hero-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 17px;
+        background: rgba(255,255,255,.17);
+        display: grid;
+        place-items: center;
+        font-size: 27px;
+    }
+
+    .mark-all-btn {
+        background: white;
+        color: #6035bf;
+        border: none;
+        border-radius: 10px;
+        padding: 11px 16px;
+        font-weight: 700;
+        transition: .2s;
+    }
+
+    .mark-all-btn:hover {
+        background: #f1ebff;
+        color: #4c259e;
+        transform: translateY(-2px);
+    }
+
+    .notification-section-title {
+        font-size: 16px;
+        font-weight: 750;
+        color: #26304a;
+        margin: 25px 0 15px;
+    }
+
+    .notification-card {
+        background: white;
+        border: 1px solid #eceaf4;
+        border-radius: 16px;
+        padding: 19px;
+        margin-bottom: 13px;
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        transition: .2s ease;
+    }
+
+    .notification-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 9px 25px rgba(44, 30, 90, .07);
+    }
+
+    .notification-card.unread {
+        background: #faf8ff;
+        border-color: #dcd0ff;
+        border-left: 4px solid #7950d8;
+    }
+
+    .notification-icon {
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
+        border-radius: 14px;
+        background: #eee8ff;
+        color: #7045cc;
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+    }
+
+    .notification-card:not(.unread) .notification-icon {
+        background: #f1f3f7;
+        color: #8992a5;
+    }
+
+    .notification-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .notification-content h6 {
+        font-weight: 750;
+        color: #26304a;
+        margin-bottom: 6px;
+    }
+
+    .notification-content p {
+        color: #707b91;
+        font-size: 14px;
+        margin-bottom: 9px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .notification-time {
+        color: #929bb0;
+        font-size: 12px;
+    }
+
+    .unread-label {
+        display: inline-block;
+        background: #eee8ff;
+        color: #7045cc;
+        font-size: 10px;
+        font-weight: 800;
+        padding: 4px 8px;
+        border-radius: 20px;
+        margin-left: 7px;
+        vertical-align: middle;
+    }
+
+    .notification-action {
+        flex-shrink: 0;
+    }
+
+    .mark-read-btn {
+        border: 1px solid #d9ccfa;
+        background: white;
+        color: #6840bd;
+        border-radius: 9px;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        transition: .2s;
+    }
+
+    .mark-read-btn:hover {
+        background: #7045cc;
+        color: white;
+        border-color: #7045cc;
+    }
+
+    .read-label {
+        background: #f0f2f6;
+        color: #778196;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .empty-notifications {
+        background: white;
+        border: 1px dashed #d9d2e9;
+        border-radius: 18px;
+        padding: 65px 20px;
+        text-align: center;
+    }
+
+    .empty-notifications-icon {
+        width: 75px;
+        height: 75px;
+        margin: 0 auto 18px;
+        background: #f1ebff;
+        color: #7950d8;
+        border-radius: 22px;
+        display: grid;
+        place-items: center;
+        font-size: 32px;
+    }
+
+    .empty-notifications h5 {
+        font-weight: 800;
+        color: #26304a;
+    }
+
+    .empty-notifications p {
+        color: #8992a5;
+        margin-bottom: 0;
+    }
+
+    @media (max-width: 600px) {
+        .notification-hero {
+            padding: 22px 19px;
+        }
+
+        .notification-card {
+            padding: 14px;
+            gap: 11px;
+            flex-wrap: wrap;
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+        }
+
+        .notification-action {
+            width: 100%;
+            padding-left: 51px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="notification-page">
+
+        <div class="notification-hero">
+            <div class="d-flex align-items-center gap-3">
+                <div class="notification-hero-icon">
+                    <i class="bi bi-bell-fill"></i>
+                </div>
+
+                <div>
+                    <h2>Notifications</h2>
+                    <p>Stay updated with your workspace activity.</p>
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'notification_mark_all_read' %}">
+                {% csrf_token %}
+                <button type="submit" class="mark-all-btn">
+                    <i class="bi bi-check2-all me-1"></i>
+                    Mark All as Read
+                </button>
+            </form>
+        </div>
+
+        <h5 class="notification-section-title">
+            <i class="bi bi-inbox me-2"></i>
+            Recent Notifications
+        </h5>
+
+        {% for notification in notifications %}
+            <div class="notification-card {% if not notification.is_read %}unread{% endif %}">
+
+                <div class="notification-icon">
+                    <i class="bi bi-bell-fill"></i>
+                </div>
+
+                <div class="notification-content">
+                    <h6>
+                        {{ notification.title|default:"Notification" }}
+
+                        {% if not notification.is_read %}
+                            <span class="unread-label">NEW</span>
+                        {% endif %}
+                    </h6>
+
+                    <p>{{ notification.message }}</p>
+
+                    <span class="notification-time">
+                        <i class="bi bi-clock me-1"></i>
+                        {{ notification.created_at|date:"d M Y, h:i A" }}
+                    </span>
+                </div>
+
+                <div class="notification-action">
+                    {% if not notification.is_read %}
+                        <form method="POST"
+                              action="{% url 'notification_mark_read' notification.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="mark-read-btn">
+                                <i class="bi bi-check2 me-1"></i>
+                                Mark Read
+                            </button>
+                        </form>
+                    {% else %}
+                        <span class="read-label">
+                            <i class="bi bi-check-circle-fill me-1"></i>
+                            Read
+                        </span>
+                    {% endif %}
+                </div>
+
+            </div>
+
+        {% empty %}
+            <div class="empty-notifications">
+                <div class="empty-notifications-icon">
+                    <i class="bi bi-bell-slash"></i>
+                </div>
+
+                <h5>You're all caught up!</h5>
+                <p>You don't have any notifications yet.</p>
+            </div>
+        {% endfor %}
+
+    </div>
+</div>
+{% endblock %}

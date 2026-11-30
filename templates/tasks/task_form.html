@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if form.instance.pk %}Update Task{% else %}Create Task{% endif %} | TaskFlow
+{% endblock %}
+
+{% block extra_style %}
+<style>
+    .task-form-wrapper {
+        max-width: 850px;
+        margin: 20px auto;
+    }
+
+    .task-form-card {
+        background: #fff;
+        border: 1px solid #eceaf5;
+        border-radius: 20px;
+        padding: 32px;
+        box-shadow: 0 8px 30px rgba(35, 25, 75, 0.06);
+    }
+
+    .task-form-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .task-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f0ebff;
+        color: #7047eb;
+        font-size: 25px;
+    }
+
+    .task-form-header h3 {
+        font-weight: 750;
+        color: #21183d;
+        margin-bottom: 5px;
+    }
+
+    .task-form-header p {
+        color: #858096;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .task-form-card label {
+        font-weight: 650;
+        color: #37304c;
+        margin-bottom: 8px;
+    }
+
+    .task-form-card input,
+    .task-form-card select,
+    .task-form-card textarea {
+        width: 100%;
+        border: 1px solid #e5e1ef;
+        border-radius: 10px;
+        padding: 11px 13px;
+        color: #302747;
+        background: #fff;
+        transition: 0.2s;
+    }
+
+    .task-form-card input:focus,
+    .task-form-card select:focus,
+    .task-form-card textarea:focus {
+        outline: none;
+        border-color: #8055ed;
+        box-shadow: 0 0 0 3px rgba(128, 85, 237, 0.12);
+    }
+
+    .task-form-card textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .task-field {
+        margin-bottom: 21px;
+    }
+
+    .required-star {
+        color: #e54865;
+    }
+
+    .help-text {
+        color: #898397;
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    .errorlist {
+        color: #dc3545;
+        font-size: 13px;
+        padding-left: 18px;
+        margin-top: 7px;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        border-top: 1px solid #f0edf5;
+        padding-top: 23px;
+        margin-top: 10px;
+    }
+
+    .btn-task-save {
+        background: linear-gradient(135deg, #7047eb, #9865f5);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 11px 23px;
+        font-weight: 650;
+    }
+
+    .btn-task-save:hover {
+        color: white;
+        opacity: 0.92;
+        transform: translateY(-1px);
+    }
+
+    .btn-task-cancel {
+        background: #f3f1f8;
+        color: #514767;
+        border-radius: 10px;
+        padding: 11px 23px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .btn-task-cancel:hover {
+        background: #e9e5f2;
+        color: #392b5c;
+    }
+
+    @media (max-width: 576px) {
+        .task-form-card {
+            padding: 21px;
+        }
+
+        .task-form-header h3 {
+            font-size: 21px;
+        }
+
+        .form-actions > * {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="task-form-wrapper">
+
+    <div class="task-form-card">
+
+        <div class="task-form-header">
+            <div class="task-icon">
+                <i class="bi bi-check2-square"></i>
+            </div>
+
+            <div>
+                <h3>
+                    {% if form.instance.pk %}
+                        Update Task
+                    {% else %}
+                        Create New Task
+                    {% endif %}
+                </h3>
+
+                <p>Organize your work and manage your team's tasks.</p>
+            </div>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="task-field">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+
+                        {% if field.field.required %}
+                            <span class="required-star">*</span>
+                        {% endif %}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <div class="help-text">
+                            {{ field.help_text }}
+                        </div>
+                    {% endif %}
+
+                    {% if field.errors %}
+                        {{ field.errors }}
+                    {% endif %}
+
+                </div>
+            {% endfor %}
+
+            <div class="form-actions">
+                <button type="submit" class="btn-task-save">
+                    <i class="bi bi-check-circle me-2"></i>
+                    {% if form.instance.pk %}Update Task{% else %}Save Task{% endif %}
+                </button>
+
+                <a href="{% url 'task_list' %}" class="btn-task-cancel">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}
